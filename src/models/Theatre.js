@@ -1,6 +1,6 @@
 module.exports = (sequelize, DataTypes) => {
   return sequelize.define('Theatre', {
-    theatre_id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+    theatre_id: { type: DataTypes.BIGINT, autoIncrement: true, primaryKey: true },
     theatre_name: { type: DataTypes.STRING(200), allowNull: false },
     address: { type: DataTypes.TEXT, allowNull: false },
     city: { type: DataTypes.STRING(100), allowNull: false },

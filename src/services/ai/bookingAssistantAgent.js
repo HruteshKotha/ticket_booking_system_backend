@@ -160,7 +160,7 @@ async function handleBookingAssistant(userId, message) {
               model: Theatre,
               as: 'theatre',
               attributes: ['theatre_id', 'theatre_name', 'city'],
-              ...(intent.city ? { where: { city: { [Op.like]: `%${intent.city}%` } } } : {}),
+              ...(intent.city ? { where: { city: { [Op.iLike]: `%${intent.city}%` } } } : {}),
             },
           ],
         },

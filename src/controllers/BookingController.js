@@ -252,7 +252,8 @@ class BookingController {
     } catch (error) {
       await t.rollback();
       const errno = error?.parent?.errno ?? error?.original?.errno ?? error?.errno;
-      if (errno === 1213 || errno === 9007) {
+      const pgCode = error?.parent?.code ?? error?.original?.code ?? error?.code;
+      if (errno === 1213 || errno === 9007 || pgCode === '40P01' || pgCode === '40001' || pgCode === '55P03') {
         return res.status(409).json({
           success: false,
           message: 'One or more requested seats are no longer available',
@@ -419,7 +420,8 @@ class BookingController {
     } catch (error) {
       await t.rollback();
       const errno = error?.parent?.errno ?? error?.original?.errno ?? error?.errno;
-      if (errno === 1213 || errno === 9007) {
+      const pgCode = error?.parent?.code ?? error?.original?.code ?? error?.code;
+      if (errno === 1213 || errno === 9007 || pgCode === '40P01' || pgCode === '40001' || pgCode === '55P03') {
         return res.status(409).json({
           success: false,
           message: 'One or more requested seats are no longer available',

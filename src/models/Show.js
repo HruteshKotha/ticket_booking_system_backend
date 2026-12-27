@@ -1,8 +1,8 @@
 module.exports = (sequelize, DataTypes) => {
   return sequelize.define('Show', {
-    show_id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
-    movie_id: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
-    screen_id: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+    show_id: { type: DataTypes.BIGINT, autoIncrement: true, primaryKey: true },
+    movie_id: { type: DataTypes.BIGINT, allowNull: false },
+    screen_id: { type: DataTypes.BIGINT, allowNull: false },
     starts_at: { type: DataTypes.DATE, allowNull: false },
     ends_at: { type: DataTypes.DATE },
     show_status: {

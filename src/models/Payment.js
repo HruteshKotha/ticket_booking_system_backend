@@ -1,7 +1,7 @@
 module.exports = (sequelize, DataTypes) => {
   return sequelize.define('Payment', {
-    payment_id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
-    booking_id: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+    payment_id: { type: DataTypes.BIGINT, autoIncrement: true, primaryKey: true },
+    booking_id: { type: DataTypes.BIGINT, allowNull: false },
     gateway_order_id: { type: DataTypes.STRING(120), unique: true },
     gateway_payment_id: { type: DataTypes.STRING(120), unique: true },
     gateway_signature: { type: DataTypes.STRING(500) },

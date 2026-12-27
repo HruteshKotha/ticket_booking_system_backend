@@ -1,6 +1,6 @@
 module.exports = (sequelize, DataTypes) => {
   return sequelize.define('User', {
-    user_id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+    user_id: { type: DataTypes.BIGINT, autoIncrement: true, primaryKey: true },
     firebase_uid: { type: DataTypes.STRING(128), allowNull: true, unique: true },
     phone_number: { type: DataTypes.STRING(20), unique: true },
     email: { type: DataTypes.STRING(255), unique: true },

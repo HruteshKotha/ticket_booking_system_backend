@@ -5,12 +5,21 @@ const dbConfig = require('../config/database');
 const env = process.env.NODE_ENV || 'development';
 const config = dbConfig[env];
 
-const sequelize = new Sequelize(
-  config.database,
-  config.username,
-  config.password,
-  { host: config.host, port: config.port, dialect: config.dialect, logging: config.logging, define: config.define, dialectOptions: config.dialectOptions }
-);
+const commonOptions = {
+  dialect: config.dialect,
+  logging: config.logging,
+  define: config.define,
+  dialectOptions: config.dialectOptions,
+  ...(config.pool ? { pool: config.pool } : {}),
+};
+
+const sequelize = config.url
+  ? new Sequelize(config.url, commonOptions)
+  : new Sequelize(config.database, config.username, config.password, {
+      host: config.host,
+      port: config.port,
+      ...commonOptions,
+    });
 
 // ─── Import Models ─────────────────────────────────────────────────────────────
 const User           = require('./User')(sequelize, DataTypes);

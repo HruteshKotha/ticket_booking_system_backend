@@ -13,24 +13,17 @@ class TheatreController {
       let theatres;
       if (!isNaN(numLat) && !isNaN(numLng)) {
         // Haversine formula in SQL to find theatres within radius (km)
+        const haversineExpr = `(6371 * acos(LEAST(1.0, GREATEST(-1.0, cos(radians(${numLat})) * cos(radians(latitude)) * cos(radians(longitude) - radians(${numLng})) + sin(radians(${numLat})) * sin(radians(latitude))))))`;
         theatres = await Theatre.findAll({
           where: {
             is_active: true,
-            [Op.and]: literal(
-              `(6371 * acos(cos(radians(${numLat})) * cos(radians(latitude)) *
-              cos(radians(longitude) - radians(${numLng})) +
-              sin(radians(${numLat})) * sin(radians(latitude)))) <= ${numRadius}`
-            ),
+            [Op.and]: literal(`${haversineExpr} <= ${numRadius}`),
           },
-          order: literal(
-            `(6371 * acos(cos(radians(${numLat})) * cos(radians(latitude)) *
-            cos(radians(longitude) - radians(${numLng})) +
-            sin(radians(${numLat})) * sin(radians(latitude)))) ASC`
-          ),
+          order: literal(`${haversineExpr} ASC`),
         });
       } else if (city) {
         theatres = await Theatre.findAll({
-          where: { city: { [Op.like]: `%${city}%` }, is_active: true },
+          where: { city: { [Op.iLike]: `%${city}%` }, is_active: true },
         });
       } else {
         theatres = await Theatre.findAll({ where: { is_active: true }, limit: 20 });
@@ -44,12 +37,12 @@ class TheatreController {
     try {
       const { city, search, page = 1, limit = 20 } = req.query;
       const where = { is_active: true };
-      if (city) where.city = { [Op.like]: `%${city}%` };
+      if (city) where.city = { [Op.iLike]: `%${city}%` };
       if (search) {
         where[Op.or] = [
-          { theatre_name: { [Op.like]: `%${search}%` } },
-          { address: { [Op.like]: `%${search}%` } },
-          { city: { [Op.like]: `%${search}%` } },
+          { theatre_name: { [Op.iLike]: `%${search}%` } },
+          { address: { [Op.iLike]: `%${search}%` } },
+          { city: { [Op.iLike]: `%${search}%` } },
         ];
       }
 

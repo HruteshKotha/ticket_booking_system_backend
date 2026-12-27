@@ -172,7 +172,7 @@ class AdminController {
     try {
       const { search, status } = req.query;
       const where = {};
-      if (search) where.movie_name = { [Op.like]: `%${search}%` };
+      if (search) where.movie_name = { [Op.iLike]: `%${search}%` };
       if (status) where.movie_status = status;
 
       const movies = await Movie.findAll({
@@ -431,9 +431,9 @@ class AdminController {
 
       if (search) {
         where[Op.or] = [
-          { booking_reference: { [Op.like]: `%${search}%` } },
-          { '$user.phone_number$': { [Op.like]: `%${search}%` } },
-          { '$user.email$': { [Op.like]: `%${search}%` } },
+          { booking_reference: { [Op.iLike]: `%${search}%` } },
+          { '$user.phone_number$': { [Op.iLike]: `%${search}%` } },
+          { '$user.email$': { [Op.iLike]: `%${search}%` } },
         ];
       }
 
@@ -510,8 +510,8 @@ class AdminController {
       if (status) where.account_status = status;
       if (search) {
         where[Op.or] = [
-          { phone_number: { [Op.like]: `%${search}%` } },
-          { email: { [Op.like]: `%${search}%` } },
+          { phone_number: { [Op.iLike]: `%${search}%` } },
+          { email: { [Op.iLike]: `%${search}%` } },
         ];
       }
 

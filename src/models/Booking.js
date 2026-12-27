@@ -1,11 +1,11 @@
 module.exports = (sequelize, DataTypes) => {
   return sequelize.define('Booking', {
-    booking_id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
+    booking_id: { type: DataTypes.BIGINT, autoIncrement: true, primaryKey: true },
     booking_reference: { type: DataTypes.STRING(40), allowNull: false, unique: true },
-    user_id: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
-    show_id: { type: DataTypes.BIGINT.UNSIGNED },
-    event_id: { type: DataTypes.BIGINT.UNSIGNED },
-    total_tickets: { type: DataTypes.SMALLINT.UNSIGNED, allowNull: false },
+    user_id: { type: DataTypes.BIGINT, allowNull: false },
+    show_id: { type: DataTypes.BIGINT },
+    event_id: { type: DataTypes.BIGINT },
+    total_tickets: { type: DataTypes.SMALLINT, allowNull: false },
     subtotal: { type: DataTypes.DECIMAL(10, 2), allowNull: false },
     fees: { type: DataTypes.DECIMAL(10, 2), defaultValue: 0, allowNull: false },
     taxes: { type: DataTypes.DECIMAL(10, 2), defaultValue: 0, allowNull: false },

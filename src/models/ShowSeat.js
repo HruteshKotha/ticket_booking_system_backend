@@ -1,8 +1,8 @@
 module.exports = (sequelize, DataTypes) => {
   return sequelize.define('ShowSeat', {
-    show_seat_id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
-    show_id: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
-    seat_id: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+    show_seat_id: { type: DataTypes.BIGINT, autoIncrement: true, primaryKey: true },
+    show_id: { type: DataTypes.BIGINT, allowNull: false },
+    seat_id: { type: DataTypes.BIGINT, allowNull: false },
     price: { type: DataTypes.DECIMAL(10, 2), allowNull: false },
     seat_status: {
       type: DataTypes.ENUM('AVAILABLE', 'HELD', 'BOOKED', 'UNAVAILABLE'),

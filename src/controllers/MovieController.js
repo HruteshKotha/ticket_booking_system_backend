@@ -6,8 +6,8 @@ class MovieController {
     try {
       const { search, genre, language, page = 1, limit = 20 } = req.query;
       const where = {};
-      if (search) where.movie_name = { [Op.like]: `%${search}%` };
-      if (genre) where.genre = { [Op.like]: `%${genre}%` };
+      if (search) where.movie_name = { [Op.iLike]: `%${search}%` };
+      if (genre) where.genre = { [Op.iLike]: `%${genre}%` };
       if (language) where.language = language;
 
       const { rows: movies, count } = await Movie.findAndCountAll({

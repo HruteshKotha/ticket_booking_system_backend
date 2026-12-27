@@ -1,6 +1,6 @@
 module.exports = (sequelize, DataTypes) => sequelize.define('Notification', {
-  notification_id: { type: DataTypes.BIGINT.UNSIGNED, autoIncrement: true, primaryKey: true },
-  user_id: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+  notification_id: { type: DataTypes.BIGINT, autoIncrement: true, primaryKey: true },
+  user_id: { type: DataTypes.BIGINT, allowNull: false },
   title: { type: DataTypes.STRING(200), allowNull: false },
   body: { type: DataTypes.TEXT },
   type: { type: DataTypes.ENUM('BOOKING', 'PAYMENT', 'OFFER', 'REMINDER', 'GENERAL') },
