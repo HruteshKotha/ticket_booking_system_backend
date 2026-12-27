@@ -12,45 +12,73 @@ function signUserToken(user) {
   );
 }
 
+function normalizeMobile(raw) {
+  const cleaned = String(raw || '').replace(/[\s()-]/g, '').trim();
+  return cleaned || null;
+}
+
+async function createUserAccount({ full_name, email, mobile_number, password }) {
+  const transaction = await sequelize.transaction();
+  try {
+    const existingEmail = await User.findOne({ where: { email }, transaction });
+    if (existingEmail) {
+      await transaction.rollback();
+      const err = new Error('An account with this email already exists');
+      err.statusCode = 409;
+      throw err;
+    }
+
+    if (mobile_number) {
+      const existingMobile = await User.findOne({ where: { phone_number: mobile_number }, transaction });
+      if (existingMobile) {
+        await transaction.rollback();
+        const err = new Error('An account with this mobile number already exists');
+        err.statusCode = 409;
+        throw err;
+      }
+    }
+
+    const password_hash = await bcrypt.hash(password, SALT_ROUNDS);
+
+    const user = await User.create(
+      {
+        full_name,
+        email,
+        phone_number: mobile_number || null,
+        password_hash,
+        role: 'USER',
+        account_status: 'ACTIVE',
+      },
+      { transaction }
+    );
+
+    await UserProfile.create(
+      { user_id: user.user_id, full_name },
+      { transaction }
+    );
+    await UserPreference.create({ user_id: user.user_id }, { transaction });
+    await Reward.create({ user_id: user.user_id, balance_points: 0 }, { transaction });
+
+    await transaction.commit();
+    return user;
+  } catch (error) {
+    if (!transaction.finished) {
+      await transaction.rollback();
+    }
+    throw error;
+  }
+}
+
 class AuthController {
-  // POST /api/auth/register
-  static async register(req, res, next) {
-    const transaction = await sequelize.transaction();
+  // POST /api/auth/signup
+  static async signup(req, res, next) {
     try {
       const full_name = (req.body.full_name || '').trim();
       const email = (req.body.email || '').trim().toLowerCase();
+      const mobile_number = normalizeMobile(req.body.mobile_number || req.body.phone_number);
       const password = req.body.password || '';
 
-      const existing = await User.findOne({ where: { email }, transaction });
-      if (existing) {
-        await transaction.rollback();
-        return res.status(409).json({
-          success: false,
-          message: 'An account with this email already exists',
-        });
-      }
-
-      const password_hash = await bcrypt.hash(password, SALT_ROUNDS);
-
-      const user = await User.create(
-        {
-          email,
-          password_hash,
-          role: 'USER',
-          account_status: 'ACTIVE',
-        },
-        { transaction }
-      );
-
-      await UserProfile.create(
-        { user_id: user.user_id, full_name },
-        { transaction }
-      );
-      await UserPreference.create({ user_id: user.user_id }, { transaction });
-      await Reward.create({ user_id: user.user_id, balance_points: 0 }, { transaction });
-
-      await transaction.commit();
-
+      const user = await createUserAccount({ full_name, email, mobile_number, password });
       const token = signUserToken(user);
 
       return res.status(201).json({
@@ -62,13 +90,63 @@ class AuthController {
             user_id: user.user_id,
             full_name,
             email: user.email,
+            mobile_number: user.phone_number,
+            role: user.role,
+            created_at: user.createdAt,
+            is_new_user: true,
+          },
+        },
+      });
+    } catch (error) {
+      if (error.statusCode === 409) {
+        return res.status(409).json({ success: false, message: error.message });
+      }
+      if (error.name === 'SequelizeUniqueConstraintError') {
+        return res.status(409).json({
+          success: false,
+          message: 'An account with this email or mobile number already exists',
+        });
+      }
+      next(error);
+    }
+  }
+
+  // POST /api/auth/register
+  static async register(req, res, next) {
+    try {
+      const full_name = (req.body.full_name || '').trim();
+      const email = (req.body.email || '').trim().toLowerCase();
+      const mobile_number = normalizeMobile(req.body.mobile_number || req.body.phone_number);
+      const password = req.body.password || '';
+
+      const user = await createUserAccount({ full_name, email, mobile_number, password });
+      const token = signUserToken(user);
+
+      return res.status(201).json({
+        success: true,
+        message: 'Account created successfully',
+        data: {
+          token,
+          user: {
+            user_id: user.user_id,
+            full_name,
+            email: user.email,
+            mobile_number: user.phone_number,
             role: user.role,
             is_new_user: true,
           },
         },
       });
     } catch (error) {
-      await transaction.rollback();
+      if (error.statusCode === 409) {
+        return res.status(409).json({ success: false, message: error.message });
+      }
+      if (error.name === 'SequelizeUniqueConstraintError') {
+        return res.status(409).json({
+          success: false,
+          message: 'An account with this email or mobile number already exists',
+        });
+      }
       next(error);
     }
   }

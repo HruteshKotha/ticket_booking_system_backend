@@ -2,10 +2,13 @@ const express = require('express');
 const router = express.Router();
 const { validate } = require('../middleware/validate');
 const { authenticate } = require('../middleware/auth');
-const { registerValidator, loginValidator } = require('../validators/authValidator');
+const { signupValidator, registerValidator, loginValidator } = require('../validators/authValidator');
 const AuthController = require('../controllers/AuthController');
 
-// POST /api/auth/register — create account with email & password
+// POST /api/auth/signup — user registration with full_name, email, mobile_number & password
+router.post('/signup', signupValidator, validate, AuthController.signup);
+
+// POST /api/auth/register — create account with email & password (legacy/mobile)
 router.post('/register', registerValidator, validate, AuthController.register);
 
 // POST /api/auth/login — authenticate with email & password
