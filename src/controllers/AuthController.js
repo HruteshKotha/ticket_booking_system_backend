@@ -1,0 +1,153 @@
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const { sequelize, User, UserProfile, UserPreference, Reward } = require('../models');
+
+const SALT_ROUNDS = 10;
+
+function signUserToken(user) {
+  return jwt.sign(
+    { user_id: user.user_id, email: user.email, role: user.role },
+    process.env.JWT_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
+  );
+}
+
+class AuthController {
+  // POST /api/auth/register
+  static async register(req, res, next) {
+    const transaction = await sequelize.transaction();
+    try {
+      const full_name = (req.body.full_name || '').trim();
+      const email = (req.body.email || '').trim().toLowerCase();
+      const password = req.body.password || '';
+
+      const existing = await User.findOne({ where: { email }, transaction });
+      if (existing) {
+        await transaction.rollback();
+        return res.status(409).json({
+          success: false,
+          message: 'An account with this email already exists',
+        });
+      }
+
+      const password_hash = await bcrypt.hash(password, SALT_ROUNDS);
+
+      const user = await User.create(
+        {
+          email,
+          password_hash,
+          role: 'USER',
+          account_status: 'ACTIVE',
+        },
+        { transaction }
+      );
+
+      await UserProfile.create(
+        { user_id: user.user_id, full_name },
+        { transaction }
+      );
+      await UserPreference.create({ user_id: user.user_id }, { transaction });
+      await Reward.create({ user_id: user.user_id, balance_points: 0 }, { transaction });
+
+      await transaction.commit();
+
+      const token = signUserToken(user);
+
+      return res.status(201).json({
+        success: true,
+        message: 'Account created successfully',
+        data: {
+          token,
+          user: {
+            user_id: user.user_id,
+            full_name,
+            email: user.email,
+            role: user.role,
+            is_new_user: true,
+          },
+        },
+      });
+    } catch (error) {
+      await transaction.rollback();
+      next(error);
+    }
+  }
+
+  // POST /api/auth/login
+  static async login(req, res, next) {
+    try {
+      const email = (req.body.email || '').trim().toLowerCase();
+      const password = req.body.password || '';
+
+      const user = await User.findOne({ where: { email } });
+      if (!user || !user.password_hash) {
+        return res.status(401).json({
+          success: false,
+          message: 'Invalid email or password',
+        });
+      }
+
+      if (user.account_status !== 'ACTIVE') {
+        return res.status(403).json({
+          success: false,
+          message: 'This account is not active',
+        });
+      }
+
+      const isMatch = await bcrypt.compare(password, user.password_hash);
+      if (!isMatch) {
+        return res.status(401).json({
+          success: false,
+          message: 'Invalid email or password',
+        });
+      }
+
+      const profile = await UserProfile.findOne({ where: { user_id: user.user_id } });
+      const token = signUserToken(user);
+
+      return res.json({
+        success: true,
+        message: 'Login successful',
+        data: {
+          token,
+          user: {
+            user_id: user.user_id,
+            full_name: profile?.full_name || null,
+            email: user.email,
+            role: user.role,
+            is_new_user: false,
+          },
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  // GET /api/auth/me
+  static async getMe(req, res, next) {
+    try {
+      const profile = await UserProfile.findOne({ where: { user_id: req.user.user_id } });
+      return res.json({
+        success: true,
+        data: {
+          user_id: req.user.user_id,
+          full_name: profile?.full_name || null,
+          phone_number: req.user.phone_number,
+          email: req.user.email,
+          role: req.user.role,
+          account_status: req.user.account_status,
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  // POST /api/auth/logout & DELETE /api/auth/session
+  static async signOut(req, res) {
+    return res.json({ success: true, message: 'Signed out successfully' });
+  }
+}
+
+module.exports = AuthController;

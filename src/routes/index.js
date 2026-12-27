@@ -1,0 +1,42 @@
+const express = require('express');
+const router = express.Router();
+
+const authRoutes    = require('./auth');
+const movieRoutes   = require('./movies');
+const theatreRoutes = require('./theatres');
+const showRoutes    = require('./shows');
+const bookingRoutes = require('./bookings');
+const paymentRoutes = require('./payments');
+const eventRoutes   = require('./events');
+const profileRoutes = require('./profile');
+const wishlistRoutes = require('./wishlist');
+const offerRoutes   = require('./offers');
+const rewardRoutes  = require('./rewards');
+const locationRoutes = require('./locations');
+const adminRoutes        = require('./admin');
+const notificationRoutes = require('./notifications');
+const giftCardRoutes     = require('./giftCards');
+const paymentMethodRoutes = require('./paymentMethods');
+const favoriteVenueRoutes = require('./favoriteVenues');
+const aiRoutes           = require('./ai');
+
+router.use('/auth',      authRoutes);
+router.use('/movies',    movieRoutes);
+router.use('/theatres',  theatreRoutes);
+router.use('/shows',     showRoutes);
+router.use('/bookings',  bookingRoutes);
+router.use('/payments',  paymentRoutes);
+router.use('/events',    eventRoutes);
+router.use('/profile',   profileRoutes);
+router.use('/wishlist',  wishlistRoutes);
+router.use('/offers',    offerRoutes);
+router.use('/rewards',   rewardRoutes);
+router.use('/locations',     locationRoutes);
+router.use('/admin',           adminRoutes);
+router.use('/notifications',   notificationRoutes);
+router.use('/gift-cards',      giftCardRoutes);
+router.use('/payment-methods', paymentMethodRoutes);
+router.use('/favorite-venues', favoriteVenueRoutes);
+router.use('/ai',              aiRoutes);
+
+module.exports = router;
