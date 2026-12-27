@@ -18,8 +18,19 @@ const isProduction = process.env.NODE_ENV === 'production';
 
 function validateProductionEnv() {
   if (!isProduction) return;
-  const required = ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'JWT_SECRET'];
-  const missing = required.filter((k) => !process.env[k] || process.env[k].includes('your_') || process.env[k].includes('dev_mode'));
+  const missing = [];
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.includes('your_') || process.env.JWT_SECRET.includes('dev_mode')) {
+    missing.push('JWT_SECRET');
+  }
+  const hasDatabaseUrl = Boolean(process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('your_'));
+  if (!hasDatabaseUrl) {
+    const dbKeys = ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'];
+    for (const k of dbKeys) {
+      if (!process.env[k] || process.env[k].includes('your_')) {
+        missing.push(k);
+      }
+    }
+  }
   if (missing.length > 0) {
     console.error(`❌ FATAL: Missing or insecure production environment variables: ${missing.join(', ')}`);
     process.exit(1);
@@ -29,10 +40,14 @@ validateProductionEnv();
 
 // ─── Security Middleware ───────────────────────────────────────────────────────
 app.use(helmet());
-const allowedOrigins = (process.env.CLIENT_URL || '')
+const DEFAULT_ALLOWED_ORIGINS = [
+  'https://ticket-booking-system-frontend-phi.vercel.app',
+];
+const envOrigins = (process.env.CLIENT_URL || '')
   .split(',')
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
+const allowedOrigins = Array.from(new Set([...DEFAULT_ALLOWED_ORIGINS, ...envOrigins]));
 
 app.use(cors({
   origin: (origin, callback) => {
@@ -40,7 +55,8 @@ app.use(cors({
     if (!origin || !isProduction) {
       return callback(null, true);
     }
-    if (allowedOrigins.includes(origin)) {
+    const normalized = origin.replace(/\/+$/, '');
+    if (allowedOrigins.includes(normalized)) {
       return callback(null, true);
     }
     return callback(new Error('Not allowed by CORS'));
