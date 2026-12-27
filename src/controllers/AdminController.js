@@ -39,12 +39,9 @@ class AdminController {
         console.warn('⚠️ Admin DB lookup fallback (standby mode):', dbErr.message);
       }
 
-      // Allow default seed admin fallback ONLY in non-production bootstrap
       let isValidPassword = false;
       if (user && user.password_hash) {
         isValidPassword = await bcrypt.compare(password, user.password_hash);
-      } else if (process.env.NODE_ENV !== 'production' && email === 'admin@cinebook.com' && password === 'Admin@12345') {
-        isValidPassword = true;
       }
 
       if (!isValidPassword) {

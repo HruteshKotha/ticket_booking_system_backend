@@ -40,14 +40,10 @@ validateProductionEnv();
 
 // ─── Security Middleware ───────────────────────────────────────────────────────
 app.use(helmet());
-const DEFAULT_ALLOWED_ORIGINS = [
-  'https://ticket-booking-system-frontend-phi.vercel.app',
-];
-const envOrigins = (process.env.CLIENT_URL || '')
+const allowedOrigins = (process.env.CLIENT_URL || '')
   .split(',')
   .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
-const allowedOrigins = Array.from(new Set([...DEFAULT_ALLOWED_ORIGINS, ...envOrigins]));
 
 app.use(cors({
   origin: (origin, callback) => {
@@ -62,6 +58,8 @@ app.use(cors({
     return callback(new Error('Not allowed by CORS'));
   },
   credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
 // ─── Rate Limiting ─────────────────────────────────────────────────────────────
